@@ -30,5 +30,6 @@ include = ["specdecselect*"]
 [tool.setuptools.package-data]
 specdecselect = [
   "data/candidate_registry.yaml",
+  "data/speculator_registry.yaml",
   "data/prompts/*.jsonl",
 ]

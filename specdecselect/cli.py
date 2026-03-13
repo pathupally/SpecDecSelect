@@ -19,6 +19,11 @@ def build_parser() -> argparse.ArgumentParser:
     recommend_parser = subparsers.add_parser("recommend", help="Rank draft candidates for a target model.")
     recommend_parser.add_argument("--target", required=True)
     recommend_parser.add_argument("--draft-candidates", nargs="*")
+    recommend_parser.add_argument(
+        "--include-speculators",
+        action="store_true",
+        help="Include specialized speculator checkpoints (EAGLE/MLP style) in candidate discovery.",
+    )
     recommend_parser.add_argument("--device", default="auto")
     recommend_parser.add_argument("--prompts", nargs="*")
     recommend_parser.add_argument("--top-k", type=int, default=5)
@@ -96,6 +101,7 @@ def main(argv: list[str] | None = None, *, backend: Any | None = None) -> int:
         payload = recommend_drafts(
             args.target,
             draft_candidates=args.draft_candidates,
+            include_speculators=args.include_speculators,
             device=args.device,
             prompt_paths=args.prompts,
             top_k=args.top_k,

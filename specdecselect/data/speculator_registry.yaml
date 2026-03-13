@@ -1,0 +1,5 @@
+llama:
+  - yuhuili/EAGLE3-LLaMA3.1-Instruct-8B
+  - yuhuili/EAGLE-LLaMA3.1-Instruct-8B
+qwen:
+  - RedHatAI/Qwen3-8B-speculator.eagle3

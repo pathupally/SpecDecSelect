@@ -43,6 +43,7 @@ def recommend_drafts(
     target_model: str,
     *,
     draft_candidates: list[str] | None = None,
+    include_speculators: bool = False,
     device: str = "auto",
     prompt_paths: list[str] | None = None,
     top_k: int = 5,
@@ -55,7 +56,11 @@ def recommend_drafts(
     gammas = gammas or list(DEFAULT_GAMMAS)
     prompts = load_prompts(_resolve_prompt_paths(prompt_paths))
     target_profile = backend.get_model_profile(target_model, resolved_device)
-    candidate_ids = build_candidate_list(target_profile.family, draft_candidates)
+    candidate_ids = build_candidate_list(
+        target_profile.family,
+        draft_candidates,
+        include_speculators=include_speculators,
+    )
     selection = filter_candidates(backend, target_profile, candidate_ids, resolved_device, gamma=max(gammas))
     device_profile = backend.get_device_profile(resolved_device)
 

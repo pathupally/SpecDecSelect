@@ -39,6 +39,14 @@ class CandidateTests(unittest.TestCase):
         candidates = build_candidate_list("llama", ["meta-llama/Llama-3.2-1B-Instruct"])
         self.assertEqual(candidates.count("meta-llama/Llama-3.2-1B-Instruct"), 1)
 
+    def test_default_candidate_list_excludes_speculators(self) -> None:
+        candidates = build_candidate_list("llama")
+        self.assertFalse(any("eagle" in model.lower() for model in candidates))
+
+    def test_candidate_list_includes_opt_in_speculators(self) -> None:
+        candidates = build_candidate_list("llama", include_speculators=True)
+        self.assertIn("yuhuili/EAGLE3-LLaMA3.1-Instruct-8B", candidates)
+
     def test_filter_candidates_rejects_incompatible(self) -> None:
         backend = FakeBackend()
         selection = filter_candidates(
@@ -50,6 +58,31 @@ class CandidateTests(unittest.TestCase):
         )
         self.assertEqual([candidate.model_id for candidate in selection.candidates], ["meta-llama/Llama-3.2-1B-Instruct"])
         self.assertEqual(selection.rejected[0]["model_id"], "bad-tokenizer")
+
+    def test_filter_candidates_handles_profile_load_failure(self) -> None:
+        backend = FakeBackend()
+        selection = filter_candidates(
+            backend,
+            backend.get_model_profile("target-llama", "cuda"),
+            ["missing-model", "meta-llama/Llama-3.2-1B-Instruct"],
+            "cuda",
+            gamma=8,
+        )
+        self.assertEqual([candidate.model_id for candidate in selection.candidates], ["meta-llama/Llama-3.2-1B-Instruct"])
+        self.assertEqual(selection.rejected[0]["model_id"], "missing-model")
+        self.assertEqual(selection.rejected[0]["rejection_kind"], "profile_load_error")
+
+    def test_filter_candidates_rejects_specialized_speculators(self) -> None:
+        backend = FakeBackend()
+        selection = filter_candidates(
+            backend,
+            backend.get_model_profile("target-llama", "cuda"),
+            ["yuhuili/EAGLE3-LLaMA3.1-Instruct-8B"],
+            "cuda",
+            gamma=8,
+        )
+        self.assertEqual(selection.candidates, [])
+        self.assertEqual(selection.rejected[0]["rejection_kind"], "unsupported_speculator")
 
     def test_compatibility_check(self) -> None:
         target = ModelProfile("target", "llama", "LlamaForCausalLM", "LlamaTokenizerFast", 8_000, vocab_size=1000)
@@ -113,6 +146,14 @@ class RecommendationIntegrationTests(unittest.TestCase):
             )
             self.assertEqual(payload["recommendations"][0]["category"], "Recommended")
             self.assertTrue(Path(payload["artifacts"]["metrics_json"]).exists())
+            resilient_payload = recommend_drafts(
+                "target-llama",
+                device="cuda",
+                draft_candidates=["missing-model"],
+                output_dir=tmp_dir,
+                backend=backend,
+            )
+            self.assertTrue(any(item["model_id"] == "missing-model" for item in resilient_payload["rejected_candidates"]))
 
     def test_cli_benchmark_and_report(self) -> None:
         backend = FakeBackend()
@@ -138,6 +179,8 @@ class RecommendationIntegrationTests(unittest.TestCase):
     def test_parser_has_expected_commands(self) -> None:
         parser = build_parser()
         self.assertIsNotNone(parser)
+        parsed = parser.parse_args(["recommend", "--target", "target-llama", "--include-speculators"])
+        self.assertTrue(parsed.include_speculators)
 
 
 if __name__ == "__main__":

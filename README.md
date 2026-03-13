@@ -11,7 +11,7 @@ This is a v1 local benchmarking tool for single-GPU workflows. It uses greedy ag
 Minimal setup (editable install):
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/pathupally/SpecDecSelect
 cd specdecselect
 python3.13 -m venv .venv
 source .venv/bin/activate
@@ -48,6 +48,12 @@ specdecselect recommend \
 ```
 
 ```bash
+specdecselect recommend \
+  --target meta-llama/Llama-3.2-3B-Instruct \
+  --include-speculators
+```
+
+```bash
 specdecselect benchmark \
   --target Qwen/Qwen2.5-1.5B-Instruct \
   --draft Qwen/Qwen2.5-0.5B-Instruct \
@@ -60,4 +66,7 @@ specdecselect benchmark \
 - Device selection supports `auto`, `cuda`, `mps`, and `cpu` (`auto` prefers `cuda`, then `mps`, then `cpu`).
 - Benchmarks use greedy agreement as a speculative decoding proxy.
 - `recommend` benchmarks all bundled prompt sets by default: chat, code, and math.
+- Default candidate discovery uses dense draft registries in `specdecselect/data/candidate_registry.yaml`.
+- `--include-speculators` additionally merges specialized draft checkpoints from `specdecselect/data/speculator_registry.yaml`.
+- Specialized speculator checkpoints (EAGLE/MLP style) are cataloged and reported, but are rejected for benchmarking under the current HF causal-LM backend path.
 - `report` regenerates summaries and plots from a saved `results/<run_id>` directory.

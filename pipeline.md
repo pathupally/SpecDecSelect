@@ -6,7 +6,8 @@ This document explains the end-to-end pipeline for draft-model selection and ben
 
 - Target model: `--target` (required for `recommend` and `benchmark`)
 - Draft model(s):
-  - `recommend`: candidate list from `--draft-candidates` or `data/candidate_registry.yaml`
+  - `recommend`: dense candidate list from `--draft-candidates` or `data/candidate_registry.yaml`
+  - `recommend --include-speculators`: additionally merges candidates from `data/speculator_registry.yaml`
   - `benchmark`: single `--draft`
 - Prompt bundles:
   - Default: `chat`, `code`, `math` JSONL files from `specdecselect/data/prompts/`
@@ -46,20 +47,31 @@ Command:
 specdecselect recommend --target <target-model> [--device auto|mps|cuda|cpu]
 ```
 
+Opt-in specialized catalogs:
+
+```bash
+specdecselect recommend --target <target-model> --include-speculators
+```
+
 Execution flow:
 
 1. Load prompts from configured bundles.
 2. Load target model profile (family, architecture, tokenizer class, parameter estimate).
-3. Build candidate draft set from registry and user overrides.
-4. Filter candidates for basic compatibility.
-5. For each remaining candidate and each gamma:
+3. Build candidate draft set from dense registry and user overrides.
+4. If `--include-speculators` is set, merge specialized speculator registry entries.
+5. Filter candidates for basic compatibility.
+6. For each remaining candidate and each gamma:
    - Run greedy draft token generation.
    - Run target verification generation.
    - Compute accepted prefix length and acceptance metrics.
    - Measure latency components.
-6. Score each candidate using acceptance/TAR/speedup/fit signals.
-7. Rank and keep top `--top-k` entries.
-8. Persist artifacts under `results/<timestamp>/`.
+7. Score each candidate using acceptance/TAR/speedup/fit signals.
+8. Rank and keep top `--top-k` entries.
+9. Persist artifacts under `results/<timestamp>/`.
+
+Specialized checkpoint handling:
+
+- EAGLE/MLP-style speculator checkpoints are surfaced in candidate discovery (when enabled), but are rejected with explicit reason metadata under the current HF causal-LM benchmark implementation.
 
 Outputs:
 

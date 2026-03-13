@@ -6,8 +6,8 @@ from typing import Any, Protocol
 
 
 FAMILY_ALIASES = {
-    "llama": ("llama", "tinyllama"),
-    "qwen": ("qwen",),
+    "llama": ("llama", "tinyllama", "llama3", "llama31", "llama32"),
+    "qwen": ("qwen", "qwen2", "qwen25", "qwen3"),
     "mistral": ("mistral",),
     "phi": ("phi",),
     "gpt_neox": ("gptneox", "gpt_neox", "pythia"),
