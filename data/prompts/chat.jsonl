@@ -1,0 +1,4 @@
+{"prompt_id":"chat-0","bundle":"chat","prompt":"Explain speculative decoding in one paragraph."}
+{"prompt_id":"chat-1","bundle":"chat","prompt":"Write a friendly assistant response to a user asking about GPU memory."}
+{"prompt_id":"chat-2","bundle":"chat","prompt":"Summarize the benefits of draft-model selection for latency-sensitive inference."}
+

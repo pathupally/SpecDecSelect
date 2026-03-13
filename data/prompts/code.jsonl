@@ -1,0 +1,4 @@
+{"prompt_id":"code-0","bundle":"code","prompt":"Write a Python function that computes Fibonacci numbers iteratively."}
+{"prompt_id":"code-1","bundle":"code","prompt":"Explain the time complexity of binary search in plain English."}
+{"prompt_id":"code-2","bundle":"code","prompt":"Refactor a loop into a list comprehension and describe the tradeoff."}
+

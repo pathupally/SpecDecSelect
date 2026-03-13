@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "specdecselect"
+version = "0.1.0"
+description = "Recommend speculative decoding draft models for Hugging Face causal LMs."
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+  "torch>=2.2",
+  "transformers>=4.45",
+  "matplotlib>=3.8",
+  "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2",
+  "pytest>=8.0",
+]
+
+[project.scripts]
+specdecselect = "specdecselect.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["specdecselect*"]
+
+[tool.setuptools.package-data]
+specdecselect = [
+  "data/candidate_registry.yaml",
+  "data/prompts/*.jsonl",
+]
